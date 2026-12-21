@@ -1,24 +1,24 @@
 # Dimensomania
 
-Version 0.1.0 — a browser-based incremental game from a dimensionless point to the multiverse.
-
-## Run or deploy
-
-Open `index.html` in a modern browser. No build, dependencies, server, API keys, or images are required. For GitHub Pages, upload `index.html` to a public repository's root and enable Settings → Pages → Deploy from a branch → main / (root). The same file can be uploaded to any static host or cPanel public folder.
+A minimalist, full-viewport incremental geometry game. Start with nothing and discover dimensions through interaction.
 
 ## Play
+Open `index.html` directly in a modern browser, or serve it with any static web server. No dependencies. On GitHub Pages: https://upzdesign.github.io/Dimensomania/
 
-Tap the central object to create the current dimension's resource. Buy upgrades to increase manual and passive production. Discover geometric properties by reaching production thresholds; evolution becomes available at the critical threshold. A collapse preserves dimensional resonance but resets the current resource and upgrades. Ascension at 5D returns to 0D with a permanent +55% additive resonance factor per ascension.
+## v0.2.0
+- A deep-space main menu with optional browser fullscreen. HUD, pause button and tools appear progressively.
+- **0D — Singularity:** touch the void, gather energy, unlock upgrades, and collapse at critical density.
+- **1D — Extension:** drag the singularity outward to form a line. Extend it, generate length, and expand into the plane.
+- **2D — Geometry:** area generates automatically. Unlock and drag the construction handles in sequence: line → rectangle → square → pentagon → hexagon → heptagon → octagon → nonagon → decagon → circle. The rectangle extrudes from the line; square reshapes its four corners. Optional curve and angle upgrades give production bonuses and alternative rendering modes. Drag existing vertices freely between constructions.
+- **3D — Matter:** the circle becomes a wireframe sphere. Discover solids, gravity, and orbit.
+- **4D — Hyperspace:** higher-dimensional geometry and time dilation.
+- **5D — Multiverse:** converge and ascend for a permanent resonance bonus.
+- White-out dimensional transitions, local saves, offline generation (up to 12h), reduced-motion setting, stats, backup import/export. Previous saves migrate automatically; incomplete old 2D saves begin the new shape sequence.
 
-- 0D: Singularity, energy and density
-- 1D: Extension, linear momentum (rapid taps)
-- 2D: Geometry, discovery-linked production
-- 3D: Matter, gravitational amplification
-- 4D: Hyperspace, 12-second time dilation
-- 5D: Multiverse, parallel echoes and ascension
+## Controls
+Mouse or touch; use the highlighted points and target rings for constructions. Enter/Space on the focused play field completes the currently unlocked construction or taps the singularity. Escape opens the pause menu. Browser fullscreen support varies by browser and device; the game fills the available viewport even without fullscreen.
 
-Saves are local to the current browser/origin. Offline passive production is capped at 12 hours and does not evolve dimensions automatically. Settings allow backup export/import, reduced motion and offline progress toggling. Geometry is science-inspired, not a scientific simulation. Early economy is intentionally fast for prototype testing.
+## Tests
+Run `node test.js` for the progression, economy, shape-construction, migration, and save tests.
 
-## Test
-
-Run `node test.js` to test the core progression, purchases, ascension, offline gains, time dilation and save validation.
+All visual assets are procedural Canvas artwork.
