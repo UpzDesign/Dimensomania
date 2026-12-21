@@ -4,6 +4,16 @@ A minimalist, fullscreen incremental game about dimensional exploration.
 
 [Play on GitHub Pages](https://upzdesign.github.io/Dimensomania/) (capital D), or open `index.html` in a modern browser. No dependencies.
 
+## v0.6.0 — Dimensional mastery
+
+- The singularity is automatically selected as soon as it exists. Drag from anywhere on the free canvas—even before buying Compression, after reloading, or without touching the dot. Compression unlocks its centering/perfection challenge. The single endpoint in 1D is likewise always selected.
+- Production upgrades have finite levels: **10 / 5 / 3 / 3** in each dimension, 21 levels total. Every level adds a small visual improvement and production gain. The evolution action remains locked until all production upgrades and the dimension’s density goal are complete. Existing higher levels are capped and their excess purchase costs are refunded within the saved lifetime production of that dimension.
+- **1D** is a straight line only. Pull the endpoint outward and increase its length. The art builds up along the line as upgrades are bought.
+- **2D** starts with just two connected points. Unlock a Curve, explore its bend, unlock a Wavelength, explore the wave, then discover an Angle. Pull the angle into the first closed Triangle; then construct Rectangle, Square, Pentagon and subsequent polygons through Decagon and Circle. Each new open form requires a manipulation before the next becomes available. Optional round corners and angle measurements return after the first closed shape.
+- A circle must reach the 100% perfection display (99.5% mathematical tolerance) before the 3D evolution is available. Equal radii and even spacing are scored. The ideal contour is visible during adjustment, and an optional purchased Align Circle aid slowly balances it if manual sculpting is difficult. The completed contour is rendered as a true circle. The dimensional implosion/white-out reveals a sphere with equal axes, and soft wireframe details fade in.
+- The former "Refinement 0/5" button is now **Geometry tools · Optional aids**, normally revealed in 2D. Its precision, measurement, symmetry, stabilization and auto-correction options are helpful but not required for evolution.
+- v0.1–0.5 saved games migrate: current dimensional stage, balances, shapes, discoveries and previously purchased aids remain. Existing 2D polygons do not need to replay open-form exploration. Earlier 1D curve/wave purchases are refunded when migrating a 1D save.
+
 ## v0.5.0 — Sculpting and discovery
 
 Select a luminous control with a tap, or cycle the selection using the small point selector. Drag from anywhere on the empty game field to move the selected control by the same relative amount, without the shape jumping to the finger; the active point has a soft double ring. The initial line and newly purchased 2D constructions are automatically selected. Select a different point by tapping it, or use Release (Rotate in higher dimensions) to restore free-field dragging. Taps still generate resources. Precision halves movement, including remote drags. Geometry stays stable under the finger while dragging.

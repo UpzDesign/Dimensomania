@@ -4,31 +4,36 @@ const engine=html.match(/<script id="engine">([\s\S]*?)<\/script>/)[1];new Funct
 vm.runInNewContext(engine+`
 let pace=fresh(0);assert.equal(tapPower(pace),1);gain(pace,15);assert.ok(buy(pace,1));assert.equal(passive(pace),.85);pace.stage=1;pace.lineMade=true;assert.ok(Math.abs(tapPower(pace,12)/tapPower(pace,0)-1.20)<1e-9);
 let s=fresh(0);assert.equal(passive(s),0);assert.equal(evolve(s),false);
-gain(s,150);assert.equal(unlocked(s),0);assert.equal(s.discoveries,0);assert.equal(buy(s,0),true);assert.equal(unlocked(s),1);assert.equal(s.discoveries,1);assert.equal(evolve(s),true);
-assert.equal(s.stage,1);assert.equal(stretchLine(s,[.1,0]),false);assert.equal(stretchLine(s,[.93,0]),true);assert.ok(passive(s)>0);
-gain(s,300);assert.equal(canEvolve(s),false);assert.equal(buyLineForm(s),true);assert.equal(s.lineForm,1);assert.equal(canEvolve(s),false);assert.equal(manipulateLine(s,[.35,.5],1),true);assert.equal(buyLineForm(s),true);assert.equal(s.lineForm,2);assert.equal(buyLineForm(s),false);assert.equal(evolve(s),true);console.log('Line, wavelength and curve gates passed.');
-assert.equal(s.stage,2);assert.ok(passive(s)>0);assert.equal(s.shapeRank,0);
+function completeUpgrades(s){let steps=0;while(!upgradesComplete(s)&&steps++<5000){gain(s,tapPower(s,0,100000));for(let j=0;j<4;j++)if(canBuy(s,j))buy(s,j);tick(s,1,100000)}assert.ok(steps<5000);assert.equal(upgradeCount(s),21);for(let j=0;j<4;j++)assert.equal(canBuy(s,j),false);while(s.total<STAGES[s.stage].target)tick(s,1,100000);return steps}
+gain(s,150);assert.equal(unlocked(s),0);assert.equal(s.discoveries,0);assert.equal(buy(s,0),true);assert.equal(unlocked(s),1);assert.equal(s.discoveries,1);assert.equal(evolve(s),false);
+completeUpgrades(s);assert.ok(evolve(s));
+assert.equal(s.stage,1);assert.equal(stretchLine(s,[.1,0]),false);assert.equal(stretchLine(s,[.93,0]),true);assert.ok(passive(s)>0);assert.equal(s.lineBend,0);assert.equal(buyLineForm(s),false);
+completeUpgrades(s);assert.ok(evolve(s));console.log('0D and 1D finite upgrades, straight line and gates passed.');
+assert.equal(s.stage,2);assert.ok(passive(s)>0);assert.equal(s.shapeRank,0);assert.equal(s.lineForm,0);
+gain(s,500);assert.equal(buyShape(s),false);
+for(let form=1;form<=3;form++){assert.equal(buyLineForm(s),true);assert.equal(s.lineForm,form);assert.equal(s.lineExplored,false);assert.equal(buyShape(s),false);assert.equal(buyLineForm(s),false);assert.ok(manipulateLine(s,[.35,.5],1));assert.ok(s.lineExplored)}
+assert.equal(buyLineForm(s),false);console.log('2D line → curve → wavelength → angle gates passed.');
 let expected=[2,3,4,4,5,6,7,8,9,10,10];
 for(let rank=1;rank<=LAST_SHAPE;rank++){
  while(s.resource<SHAPES[rank].cost)tick(s,1,100000);
  assert.equal(buyShape(s),true);assert.equal(buyShape(s),false);
- let q=geometryPlan(rank,s.points);assert.equal(q.dest.length,expected[rank]);assert.ok(landsOnTarget(q,keyboardPoint(q)));assert.equal(finishShape(s,q.from),false);
+ let q=shapePlan(s);assert.equal(q.dest.length,expected[rank]);assert.ok(landsOnTarget(q,keyboardPoint(q)));assert.equal(finishShape(s,q.from),false);
  let p=rank===1?[.23,-.65]:keyboardPoint(q);
  assert.equal(finishShape(s,p),true);assert.equal(s.shapeRank,rank);assert.equal(s.points.length,expected[rank]);assert.ok(!s.shapePending);
  if(rank===1){assert.ok(polygonArea(s.points)>.15);assert.equal(s.points[2][0],.23);gain(s,200);assert.equal(buyGeometryMode(s,'curve'),true);assert.ok(s.curved);assert.equal(buyGeometryMode(s,'angle'),true);assert.ok(s.angles&&!s.curved);assert.ok(dragReward(s,1)>0);assert.equal(dragReward(s,.01),0)}
  if(rank<LAST_SHAPE)assert.equal(canEvolve(s),false);
  console.log('2D exploration:',SHAPES[rank].name);
 }
-while(s.total<STAGES[2].target)tick(s,1,100000);assert.ok(evolve(s));
+completeUpgrades(s);s.points=regular(CIRCLE_N);s.points[0]=[.2,-.3];assert.equal(canEvolve(s),false);assert.equal(evolutionBlock(s),'Perfect the circle');gain(s,1000);assert.ok(buyRefinement(s,4));for(let k=0;k<250&&quality(s)<.995;k++)tick(s,1,100000);assert.equal(qualityPercent(s),100);assert.ok(evolve(s));assert.ok(s.axes.every(x=>x===1));
 for(let i=3;i<STAGES.length;i++){
  assert.equal(s.stage,i);let taps=0;assert.ok(dragReward(s,1.4)>0);let discoveries=s.discoveries;gain(s,tapPower(s));assert.equal(s.discoveries,discoveries);
- while(s.total<STAGES[i].target&&taps<10000){gain(s,tapPower(s,0,100000));taps++;for(let j=0;j<4;j++)if(canBuy(s,j))buy(s,j);tick(s,1,100000)}
+ taps=completeUpgrades(s);
  assert.ok(taps<10000);assert.ok(s.resource>=0);assert.ok(evolve(s));console.log(i+'D '+STAGES[i].n+': drag, click and upgrades passed');
 }
 assert.equal(s.stage,0);assert.equal(s.ascensions,1);assert.equal(s.highest,5);assert.equal(resonance(s),1.55);
 let v=fresh(1000);v.started=true;gain(v,20);assert.equal(buy(v,1),true);v.savedAt=1000;let o=offlineGain(v,1000+3600*1000);assert.equal(o.amount,3600*PASSIVE_PACE);assert.equal(v.resource,5+3600*PASSIVE_PACE);assert.equal(offlineGain(v,1000+3600*1000).amount,0);v.savedAt=0;assert.equal(offlineGain(v,100*3600*1000).elapsed,OFFLINE_CAP);
 let w=fresh(0);w.stage=4;w.warpUntil=12000;assert.ok(Math.abs(tapPower(w,0,1000)/tapPower(w,0,13000)-3)<1e-9);
-let old=fresh(0);old.schema=2;old.stage=2;old.shapeRank=2;old.points=[[-.6,-.6],[.6,-.6],[.6,.6],[-.6,.6]];old.total=4000;old.resource=2000;let migrated=validate(old);assert.equal(migrated.stage,2);assert.equal(migrated.shapeRank,3);assert.equal(migrated.resource,2000);assert.equal(migrated.schema,5);assert.equal(SHAPES[migrated.shapeRank].name,'Square');assert.ok(!canEvolve(migrated));old.shapePending=true;assert.equal(validate(old).resource,2095);old.schema=1;assert.equal(validate(old).stage,2);assert.equal(validate(JSON.parse(JSON.stringify(s))).stage,s.stage);assert.throws(()=>validate({schema:1,stage:99}));
+let old=fresh(0);old.schema=2;old.stage=2;old.shapeRank=2;old.points=[[-.6,-.6],[.6,-.6],[.6,.6],[-.6,.6]];old.total=4000;old.resource=2000;let migrated=validate(old);assert.equal(migrated.stage,2);assert.equal(migrated.shapeRank,3);assert.equal(migrated.resource,2000);assert.equal(migrated.schema,6);assert.equal(SHAPES[migrated.shapeRank].name,'Square');assert.ok(!canEvolve(migrated));old.shapePending=true;assert.equal(validate(old).resource,2095);old.schema=1;assert.equal(validate(old).stage,2);assert.equal(validate(JSON.parse(JSON.stringify(s))).stage,s.stage);assert.throws(()=>validate({schema:1,stage:99}));
 let a=fresh(0);a.stage=2;a.started=true;a.shapeRank=1;a.points=regular(3);assert.equal(qualityPercent(a),100);let perfect=passive(a);a.points[1]=[.18,.08];assert.ok(quality(a)<.8);assert.ok(passive(a)<perfect);let before=quality(a);correctQuality(a,1);assert.ok(quality(a)>.995);assert.ok(quality(a)>before);assert.equal(claimMastery(a),true);assert.equal(claimMastery(a),false);
 a.shapeRank=2;a.points=geometryPoints(2);assert.equal(qualityPercent(a),100);a.shapeRank=3;assert.ok(quality(a)<.9);a.points=geometryPoints(3);assert.equal(qualityPercent(a),100);
 a.shapeRank=LAST_SHAPE;a.points=regular(CIRCLE_N);assert.equal(qualityPercent(a),100);a.points[3]=[.05,.14];assert.ok(quality(a)<.9);a.points=regular(CIRCLE_N);a.points[0]=a.points[4];assert.ok(quality(a)<.9);
@@ -49,8 +54,10 @@ d.points=[[-.7,-.7],[.7,-.5],[-.1,0],[-.7,.7]];assert.equal(polygonKind(d.points
 d.points=[[-.7,-.7],[.7,.7],[-.7,.7],[.7,-.7]];assert.equal(polygonKind(d.points),'crossed');assert.ok(claimObservations(d).includes('crossed'));
 d.points=[[0,0],[.5,0],[1,0],[0,.5]];assert.equal(polygonKind(d.points),'degenerate');assert.equal(claimObservations(d).length,0);
 d.shapeRank=LAST_SHAPE;d.points=regular(CIRCLE_N);assert.ok(claimObservations(d).includes('radial'));let preserved=validate(d);assert.equal(preserved.observations.length,7);assert.equal(claimObservations(preserved).length,0);d.schema=4;delete d.observations;assert.equal(validate(d).observations.length,0);
-let b=fresh(0),benefit=upgradeBenefit(b,0);assert.ok(benefit.tap>0);let bNext={...b,levels:[1,0,0,0]};assert.ok(Math.abs(benefit.tap-(tapPower(bNext)-tapPower(b)))<1e-9);assert.equal(benefit.passive,0);assert.equal(b.levels[0],0);assert.ok(upgradeBenefit(b,1).passive>0);
-console.log('All progression, perfection, remote dragging, discovery classification, production previews and save migration tests passed.')
+let b=fresh(0),benefit=upgradeBenefit(b,0);assert.ok(benefit.tap>0);let bNext={...b,levels:[1,0,0,0],coreOffset:[.22,-.16]};assert.ok(Math.abs(benefit.tap-(tapPower(bNext)-tapPower(b)))<1e-9);assert.equal(benefit.passive,0);assert.equal(b.levels[0],0);assert.ok(upgradeBenefit(b,1).passive>0);
+let legacy=fresh(0);legacy.schema=5;legacy.stage=0;legacy.total=100000;legacy.resource=100;legacy.levels=[12,5,3,3];let migratedLegacy=validate(legacy);assert.equal(migratedLegacy.levels[0],10);assert.ok(migratedLegacy.resource>100);assert.equal(migratedLegacy.total,legacy.total);
+let savedCircle=fresh(0);savedCircle.schema=5;savedCircle.stage=2;savedCircle.shapeRank=LAST_SHAPE;savedCircle.points=regular(CIRCLE_N);let circleMigration=validate(savedCircle);assert.equal(circleMigration.lineForm,3);assert.ok(circleMigration.lineExplored);assert.equal(circleMigration.shapeRank,LAST_SHAPE);
+console.log('All progression, finite upgrade caps, perfect circle gate, discovery, remote dragging, production previews and migration tests passed.')
 `,{assert,console});
 
 // Run the actual interface handlers in a small DOM/Canvas test harness. This is
@@ -75,10 +82,14 @@ console.log('All progression, perfection, remote dragging, discovery classificat
  const sandbox={assert,console,document:mockDocument,window:{devicePixelRatio:2,addEventListener(){}},localStorage:{getItem:()=>null,setItem(){}},matchMedia:q=>({matches:q.includes('max-width')}),performance:{now:()=>1000},requestAnimationFrame(){},setInterval(){},setTimeout(){return 1},clearTimeout(){}};
  const ui=html.match(/<script id="interface">([\s\S]*?)<\/script>/)[1];
  vm.runInNewContext(engine+ui+`
- mode='play';state=fresh();state.started=true;state.stage=1;rebuild();updateUI();view={w:390,h:844,cx:195,cy:300,r:100,baseR:100,angle:0};
+ mode='play';state=fresh();state.started=true;rebuild();updateUI();view={w:390,h:844,cx:195,cy:300,r:100,baseR:100,angle:0};
  const field=$('field'),ev=(x,y,id=1)=>({clientX:x,clientY:y,pointerId:id,preventDefault(){}}),swipe=(x,y,X,Y)=>{field.events.pointerdown(ev(x,y));field.events.pointermove(ev(X,Y));field.events.pointerup(ev(X,Y))};
- swipe(30,650,105,650);assert.equal(state.lineMade,true);assert.ok(Math.abs(state.line[0]-.75)<1e-9);assert.equal(selectedControl.type,'bend');
- let bend=state.lineBend;swipe(320,680,320,700);assert.ok(state.lineBend>bend);
+ // Singularity can be dragged from any canvas point before and after compression, even after reloading.
+ swipe(30,650,42,654);assert.ok(state.coreOffset[0]>.20);gain(state,100);$('up0').onclick();assert.equal(state.levels[0],1);let core=state.coreOffset.slice();selectedControl=null;swipe(330,680,320,675);assert.ok(state.coreOffset[0]<core[0]);assert.equal(selectedControl.type,'challenge');
+ state.stage=1;state.lineMade=false;state.line=[0,0];rebuild();updateUI();view={w:390,h:844,cx:195,cy:300,r:100,baseR:100,angle:0};
+ swipe(30,650,105,650);assert.equal(state.lineMade,true);assert.ok(Math.abs(state.line[0]-.75)<1e-9);assert.equal(selectedControl.type,'line');assert.equal(state.lineBend,0);
+ state.stage=2;state.shapeRank=0;state.lineForm=0;state.points=geometryPoints(0);gain(state,500);rebuild();updateUI();view={w:390,h:844,cx:195,cy:300,r:100,baseR:100,angle:0};
+ $('geometryTool').onclick();assert.equal(state.lineForm,1);assert.equal(selectedControl.type,'bend');let bend=state.lineBend;swipe(320,680,320,700);assert.ok(state.lineBend>bend);assert.ok(state.lineExplored);draw(1000);
  state.stage=2;state.shapeRank=1;state.points=regular(3);state.resource=500;rebuild();updateUI();view={w:390,h:844,cx:195,cy:300,r:100,baseR:100,angle:0};
  // A tap on vertex 0 selects it; a swipe well outside the geometry moves it relatively.
  let p=state.points[0].slice();field.events.pointerdown(ev(195+p[0]*100,300+p[1]*100));field.events.pointerup(ev(195+p[0]*100,300+p[1]*100));assert.equal(selectedControl.index,0);
