@@ -1,24 +1,21 @@
 # Dimensomania
 
-A minimalist, full-viewport incremental geometry game. Start with nothing and discover dimensions through interaction.
+A minimalist, full-viewport incremental game about dimensional exploration.
 
-## Play
-Open `index.html` directly in a modern browser, or serve it with any static web server. No dependencies. On GitHub Pages: https://upzdesign.github.io/Dimensomania/
+[Play on GitHub Pages](https://upzdesign.github.io/Dimensomania/) or open `index.html` in a modern browser. No dependencies.
 
-## v0.2.0
-- A deep-space main menu with optional browser fullscreen. HUD, pause button and tools appear progressively.
-- **0D — Singularity:** touch the void, gather energy, unlock upgrades, and collapse at critical density.
-- **1D — Extension:** drag the singularity outward to form a line. Extend it, generate length, and expand into the plane.
-- **2D — Geometry:** area generates automatically. Unlock and drag the construction handles in sequence: line → rectangle → square → pentagon → hexagon → heptagon → octagon → nonagon → decagon → circle. The rectangle extrudes from the line; square reshapes its four corners. Optional curve and angle upgrades give production bonuses and alternative rendering modes. Drag existing vertices freely between constructions.
-- **3D — Matter:** the circle becomes a wireframe sphere. Discover solids, gravity, and orbit.
-- **4D — Hyperspace:** higher-dimensional geometry and time dilation.
-- **5D — Multiverse:** converge and ascend for a permanent resonance bonus.
-- White-out dimensional transitions, local saves, offline generation (up to 12h), reduced-motion setting, stats, backup import/export. Previous saves migrate automatically; incomplete old 2D saves begin the new shape sequence.
+## v0.3.0
+- **0D — Singularity:** touch the void to begin. Taps create energy; only purchases build up the core, particles, rings and radiant field. At critical density, collapse into the next dimension.
+- **1D — Extension:** drag out a line; unlock wavelength and curve before expanding into 2D. Bend the wave or curve to generate length and change its form. Buy upgrades to add harmonic strands, nodes and resonance.
+- **2D — Geometry:** area generates automatically, and taps and drags also generate area. Discover triangle, rectangle, square, pentagon, hexagon, heptagon, octagon, nonagon, decagon and circle. Construction unlocks add an exploratory handle instead of a fixed target; triangle geometry follows your drag, later constructions resolve to recognizable shapes that can be freely deformed. Optional curvature and angular studies plus geometric production upgrades enrich the shapes. 
+- **3D — Matter:** a wireframe sphere evolves as you buy upgrades. Tap to generate mass, drag to rotate and generate extra mass.
+- **4D — Hyperspace:** higher-dimensional geometry, drag rotation and time dilation.
+- **5D — Multiverse:** rotating parallel realities, drag interaction and permanent resonance on ascension.
+- Slow shape drift, visible upgrade effects, understated gray affordable buttons, an extended cinematic collapse/white-out, fading text, and fullscreen option. The game fills the viewport if native fullscreen is unavailable. 
+- Local saves, optional offline production up to 12 hours, reduced motion, stats and backup export/import. v0.1 and v0.2 saves migrate; completed forms and resources are retained, and unfinished old construction purchases are refunded.
 
 ## Controls
-Mouse or touch; use the highlighted points and target rings for constructions. Enter/Space on the focused play field completes the currently unlocked construction or taps the singularity. Escape opens the pause menu. Browser fullscreen support varies by browser and device; the game fills the available viewport even without fullscreen.
+Mouse or touch. Tap the field to generate the current resource. Drag the glowing handle to construct geometry, drag vertices to reshape, and drag the field to rotate higher dimensions. Enter/Space on the focused play field taps or completes a paid construction; Escape opens the menu.
 
-## Tests
-Run `node test.js` for the progression, economy, shape-construction, migration, and save tests.
-
-All visual assets are procedural Canvas artwork.
+## Test
+Run `node test.js` to check progression, upgrades, shape exploration, drag rewards, migration, offline gains, time dilation and ascension. All artwork is procedural Canvas rendering.
