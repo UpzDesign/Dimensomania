@@ -4,6 +4,12 @@ A minimalist, fullscreen incremental game about dimensional exploration.
 
 [Play on GitHub Pages](https://upzdesign.github.io/Dimensomania/) (capital D), or open `index.html` in a modern browser. No dependencies.
 
+## v0.7.2 — Geometry milestones
+
+- Affordable curve, wavelength, angle and polygon discoveries now use a dedicated bright milestone card with a miniature form symbol. Locked milestones remain gray; a purchased shape awaiting its new-point gesture remains outlined and highlighted.
+- Line-form unlocks and completed shapes trigger a local miniature expansion: a momentary glow, two softly dissipating ripples, subtle growth and a contained burst of white sparkles. The construction purchase itself has a smaller priming effect. No white-out or blocking transition occurs; the full-screen Big Bang remains reserved for dimension changes. Reduced motion keeps discovery text without the additional motion.
+- Geometry Tools are now a small white icon next to the bottom upgrade toggle. Optional curve/angle/warp controls retain their existing functions. The upgrade grid, economy, requirements and save format are unchanged.
+
 ## v0.7.1 — Singularity touch controls
 
 - The top-right menu, selected-point icon, movement arrows and discovery button appear as soon as the first tap creates the singularity, before Compression. The core is automatically selected at all times in 0D; both movement icons retain this selection.

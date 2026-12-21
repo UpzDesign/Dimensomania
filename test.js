@@ -104,18 +104,25 @@ console.log('All progression, finite upgrade caps, perfect circle gate, discover
  state.stage=1;state.lineMade=false;state.line=[0,0];rebuild();updateUI();view={w:390,h:844,cx:195,cy:300,r:100,baseR:100,angle:0};
  swipe(30,650,105,650);assert.equal(state.lineMade,true);assert.ok(Math.abs(state.line[0]-.75)<1e-9);assert.equal(selectedControl.type,'line');assert.equal(state.lineBend,0);
  state.stage=2;state.shapeRank=0;state.lineForm=0;state.points=geometryPoints(0);gain(state,500);rebuild();updateUI();view={w:390,h:844,cx:195,cy:300,r:100,baseR:100,angle:0};
- $('geometryTool').onclick();assert.equal(state.lineForm,1);assert.equal(selectedControl.type,'bend');let bend=state.lineBend;swipe(320,680,320,700);assert.ok(state.lineBend>bend);assert.ok(state.lineExplored);draw(1000);
+ // Milestones have their own visible affordance, not a normal production upgrade.
+ assert.ok(!$('milestoneRow').hidden);assert.ok($('geometryTool').classList.contains('affordable'));assert.match($('geometryTool').innerHTML,/milestone-symbol/);
+ $('geometryTool').onclick();assert.equal(state.lineForm,1);assert.equal(selectedControl.type,'bend');assert.equal(milestone.phase,'unlock');assert.equal(milestone.strength,1);assert.ok(!$('geometryTool').classList.contains('affordable'));assert.ok(!busy&&!$('bang').classList.contains('white'));assert.ok(milestoneEnvelope(1300)>0);
+ let bend=state.lineBend;swipe(320,680,320,700);assert.ok(state.lineBend>bend);assert.ok(state.lineExplored);assert.match(milestone.title,/discovered/);assert.ok($('geometryTool').classList.contains('affordable'));draw(1300);
+ // Wavelength uses the same micro-evolution; affordable icon and tools stay visible.
+ $('geometryTool').onclick();assert.equal(state.lineForm,2);assert.match(milestone.title,/Wavelength/);assert.ok(!$('refineTool').hidden&&!$('dockActions').hidden);let prevMilestone=milestone;state.settings.reducedMotion=true;assert.equal(milestoneEnvelope(1300),0);draw(1400);state.settings.reducedMotion=false;
+ 
  state.stage=2;state.shapeRank=1;state.points=regular(3);state.resource=500;rebuild();updateUI();view={w:390,h:844,cx:195,cy:300,r:100,baseR:100,angle:0};
  // A tap on vertex 0 selects it; a swipe well outside the geometry moves it relatively.
  let p=state.points[0].slice();field.events.pointerdown(ev(195+p[0]*100,300+p[1]*100));field.events.pointerup(ev(195+p[0]*100,300+p[1]*100));assert.equal(selectedControl.index,0);
  swipe(30,680,50,690);assert.ok(dist(state.points[0],[p[0]+.2,p[1]+.1])<1e-9);
  $('controlClear').onclick();assert.equal(selectedControl,null);let data=JSON.stringify(state.points);swipe(20,660,45,680);assert.equal(JSON.stringify(state.points),data);
  // Purchased construction can be dragged from an empty part of the screen immediately.
- $('geometryTool').onclick();assert.ok(state.shapePending);assert.equal(selectedControl.type,'construct');swipe(300,650,345,625);assert.equal(state.shapePending,false);assert.equal(state.shapeRank,2);
+ $('geometryTool').onclick();assert.ok(state.shapePending);assert.equal(selectedControl.type,'construct');assert.ok($('geometryTool').classList.contains('pending'));assert.equal(milestone.phase,'prepare');assert.ok(milestone.strength<1);let pendingMilestone=milestone;assert.equal(geometryOK(plan().from),false);assert.equal(milestone,pendingMilestone);
+ swipe(300,650,345,625);assert.equal(state.shapePending,false);assert.equal(state.shapeRank,2);assert.equal(milestone.phase,'complete');assert.match(milestone.title,/Rectangle discovered/);assert.equal(milestone.strength,1);assert.ok(!$('geometryTool').classList.contains('pending'));assert.ok(!busy&&!$('bang').classList.contains('white'));draw(1350);console.log('Milestone regression passed: affordance, locked state, purchase priming, completed form burst and reduced motion.');
  assert.ok(!$('upgradeToggle').hidden);assert.equal($('upgradeStack').hidden,true);$('upgradeToggle').onclick();assert.equal($('upgradeStack').hidden,false);
  state.stage=3;rebuild();updateUI();view={w:390,h:844,cx:195,cy:300,r:100,baseR:100,angle:0};$('controlPicker').onclick();assert.equal(selectedControl.index,0);let axis=state.axes[0];swipe(25,640,25,655);assert.ok(state.axes[0]<axis);$('controlClear').onclick();let rotation=state.spatial[0];swipe(25,640,60,640);assert.notEqual(state.spatial[0],rotation);
- draw(1000);assert.ok(view.r>0&&Number.isFinite(view.cy));
- for(let stage=3;stage<=5;stage++){state.stage=stage;state.highest=stage;state.levels=[10,5,3,3];gain(state,1000000);rebuild();updateUI();draw(1200+stage);assert.equal($('progress').getAttribute('aria-valuenow'),'100');$('discoveryButton').onclick();assert.ok($('discoveries').open);assert.match($('discoveryGrid').innerHTML,/discovery-tile found/);$('discoveries').close();assert.ok(!$('movementTools').hidden)}
+ draw(1450);assert.ok(view.r>0&&Number.isFinite(view.cy));
+ for(let stage=3;stage<=5;stage++){state.stage=stage;state.highest=stage;state.levels=[10,5,3,3];gain(state,1000000);rebuild();updateUI();draw(1500+stage);assert.equal($('progress').getAttribute('aria-valuenow'),'100');$('discoveryButton').onclick();assert.ok($('discoveries').open);assert.match($('discoveryGrid').innerHTML,/discovery-tile found/);$('discoveries').close();assert.ok(!$('movementTools').hidden)}
  let hyper=hyperPoints(.6,100,[10,5,3,3]);assert.equal(hyper.pts.length,16);assert.equal(hyper.edges.length,32);assert.ok(hyper.pts.flat().every(Number.isFinite));arrivalAt=performance.now();arrivalReleaseAt=-1;draw(1300);arrivalReleaseAt=1300;draw(1800);arrivalAt=arrivalReleaseAt=-1;
  console.log('Interface smoke test passed: remote extension, bend, selection, vertex, construction, compact dock, axis and free rotation.');
  `,sandbox);
