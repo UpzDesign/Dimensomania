@@ -4,6 +4,12 @@ A minimalist, fullscreen incremental game about dimensional exploration.
 
 [Play on GitHub Pages](https://upzdesign.github.io/Dimensomania/) (capital D), or open `index.html` in a modern browser. No dependencies.
 
+## v0.7.1 — Singularity touch controls
+
+- The top-right menu, selected-point icon, movement arrows and discovery button appear as soon as the first tap creates the singularity, before Compression. The core is automatically selected at all times in 0D; both movement icons retain this selection.
+- Relative dragging works from anywhere on the unobstructed playfield, with a substantially wider range. Pointer release now processes the final touch coordinate (including a gesture with no intermediate move event); window-level pointer events provide a fallback if capture is unavailable. An interrupted 0D gesture keeps the moved point instead of snapping it back.
+- The initial core has a subtle selection halo. Existing save schema, production and evolution requirements are unchanged.
+
 ## v0.7.0 — Evolving forms
 
 - Point-selection and free-movement/rotation icons live directly beneath the top-right menu. Tap the point icon to cycle through controls, and the arrows to release the selection. Forced controls stay selected. The discovery icon opens a dedicated journal.

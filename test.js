@@ -89,7 +89,18 @@ console.log('All progression, finite upgrade caps, perfect circle gate, discover
  mode='play';state=fresh();state.started=true;rebuild();updateUI();view={w:390,h:844,cx:195,cy:300,r:100,baseR:100,angle:0};
  const field=$('field'),ev=(x,y,id=1)=>({clientX:x,clientY:y,pointerId:id,preventDefault(){}}),swipe=(x,y,X,Y)=>{field.events.pointerdown(ev(x,y));field.events.pointermove(ev(X,Y));field.events.pointerup(ev(X,Y))};
  // Singularity can be dragged from any canvas point before and after compression, even after reloading.
- swipe(30,650,42,654);assert.ok(state.coreOffset[0]>.20);gain(state,100);$('up0').onclick();assert.equal(state.levels[0],1);let core=state.coreOffset.slice();selectedControl=null;swipe(330,680,320,675);assert.ok(state.coreOffset[0]<core[0]);assert.equal(selectedControl.type,'challenge');
+ // First tap, before compression: menu and both position controls must appear.
+ state=fresh();rebuild();updateUI();assert.ok($('movementTools').hidden);field.events.pointerdown(ev(195,300));field.events.pointerup(ev(195,300));assert.ok(state.started);assert.ok(!$('movementTools').hidden);assert.ok(!$('selectionRow').hidden);assert.ok(!$('controlClear').hidden);assert.ok($('controlPicker').classList.contains('active'));
+ // Swipes from far away move the core by the full relative distance, independent of the initial grab location.
+ swipe(30,650,120,654);assert.ok(Math.abs(challengeHandles(state)[0][0]-.90)<1e-9);assert.ok(Math.abs(challengeHandles(state)[0][1]-.04)<1e-9);
+ // A pointerup-only gesture (no pointermove) must also move the core.
+ let base=challengeHandles(state)[0];field.events.pointerdown(ev(350,600));field.events.pointerup(ev(300,570));assert.ok(dist(challengeHandles(state)[0],[base[0]-.5,base[1]-.3])<1e-9);
+ // Losing the touch during a swipe must not revert the singularity.
+ field.events.pointerdown(ev(30,650));field.events.pointermove(ev(70,650));let moved=state.coreOffset.slice();field.events.pointercancel(ev(70,650));assert.ok(dist(state.coreOffset,moved)<1e-9);assert.equal(pointerId,null);
+ $('controlClear').onclick();assert.equal(selectedControl.type,'challenge');$('controlPicker').onclick();assert.equal(selectedControl.type,'challenge');
+ gain(state,100);$('up0').onclick();assert.equal(state.levels[0],1);let core=state.coreOffset.slice();selectedControl=null;swipe(330,680,320,675);assert.ok(state.coreOffset[0]<core[0]);assert.equal(selectedControl.type,'challenge');
+ state=validate(JSON.parse(JSON.stringify(state)));rebuild();updateUI();assert.equal(selectedControl.type,'challenge');assert.ok(!$('movementTools').hidden&&!$('selectionRow').hidden);
+ console.log('Singularity regression passed: first tap, remote swipes, release-only mobile event, interrupted touch, and saved-game restoration.');
  state.stage=1;state.lineMade=false;state.line=[0,0];rebuild();updateUI();view={w:390,h:844,cx:195,cy:300,r:100,baseR:100,angle:0};
  swipe(30,650,105,650);assert.equal(state.lineMade,true);assert.ok(Math.abs(state.line[0]-.75)<1e-9);assert.equal(selectedControl.type,'line');assert.equal(state.lineBend,0);
  state.stage=2;state.shapeRank=0;state.lineForm=0;state.points=geometryPoints(0);gain(state,500);rebuild();updateUI();view={w:390,h:844,cx:195,cy:300,r:100,baseR:100,angle:0};
