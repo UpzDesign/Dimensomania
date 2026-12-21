@@ -4,6 +4,14 @@ A minimalist, fullscreen incremental game about dimensional exploration.
 
 [Play on GitHub Pages](https://upzdesign.github.io/Dimensomania/) (capital D), or open `index.html` in a modern browser. No dependencies.
 
+## v0.7.0 — Evolving forms
+
+- Point-selection and free-movement/rotation icons live directly beneath the top-right menu. Tap the point icon to cycle through controls, and the arrows to release the selection. Forced controls stay selected. The discovery icon opens a dedicated journal.
+- A fixed two-column upgrade grid preserves card width and alignment with one, two, three or four revealed upgrades. Segmented level bars illuminate on purchase; capped upgrades get a quiet mastery notification. Evolution progress combines production density, completed upgrade levels and, in 2D, geometric construction/perfection. 
+- 3D uses a single continuous cube-sphere surface: ten Volume Extrusion levels progressively flatten the sphere into a cube. Other purchases develop the surface lattice, edge currents and pressure instead of creating overlapping solids. 4D extends a single projected tesseract, with currents and phase coherence. 5D builds a connected reality network with a convergence core. These are game abstractions of higher dimensions, not physical models.
+- During dimensional arrival, the resulting form is drawn dark against the white screen, then fades to luminous white as the deep-space background returns. The 1D reveal briefly illustrates the axis before returning to the point that the player can stretch. Near evolution, subtle breathing, glow and pressure intensify, with reduced-motion support.
+- The Discovery journal highlights unlocked forms and geometric properties, including convexity, concavity, intersecting edges, right angles, parallel edges, equal sides and radial symmetry. Mastered forms have brighter outlines. Existing discoveries and completed dimensional progression reconstruct the catalog; the save schema, upgrade prices and evolution requirements are unchanged.
+
 ## v0.6.0 — Dimensional mastery
 
 - The singularity is automatically selected as soon as it exists. Drag from anywhere on the free canvas—even before buying Compression, after reloading, or without touching the dot. Compression unlocks its centering/perfection challenge. The single endpoint in 1D is likewise always selected.
