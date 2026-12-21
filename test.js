@@ -28,12 +28,66 @@ for(let i=3;i<STAGES.length;i++){
 assert.equal(s.stage,0);assert.equal(s.ascensions,1);assert.equal(s.highest,5);assert.equal(resonance(s),1.55);
 let v=fresh(1000);v.started=true;gain(v,20);assert.equal(buy(v,1),true);v.savedAt=1000;let o=offlineGain(v,1000+3600*1000);assert.equal(o.amount,3600*PASSIVE_PACE);assert.equal(v.resource,5+3600*PASSIVE_PACE);assert.equal(offlineGain(v,1000+3600*1000).amount,0);v.savedAt=0;assert.equal(offlineGain(v,100*3600*1000).elapsed,OFFLINE_CAP);
 let w=fresh(0);w.stage=4;w.warpUntil=12000;assert.ok(Math.abs(tapPower(w,0,1000)/tapPower(w,0,13000)-3)<1e-9);
-let old=fresh(0);old.schema=2;old.stage=2;old.shapeRank=2;old.points=[[-.6,-.6],[.6,-.6],[.6,.6],[-.6,.6]];old.total=4000;old.resource=2000;let migrated=validate(old);assert.equal(migrated.stage,2);assert.equal(migrated.shapeRank,3);assert.equal(migrated.resource,2000);assert.equal(migrated.schema,4);assert.equal(SHAPES[migrated.shapeRank].name,'Square');assert.ok(!canEvolve(migrated));old.shapePending=true;assert.equal(validate(old).resource,2095);old.schema=1;assert.equal(validate(old).stage,2);assert.equal(validate(JSON.parse(JSON.stringify(s))).stage,s.stage);assert.throws(()=>validate({schema:1,stage:99}));
+let old=fresh(0);old.schema=2;old.stage=2;old.shapeRank=2;old.points=[[-.6,-.6],[.6,-.6],[.6,.6],[-.6,.6]];old.total=4000;old.resource=2000;let migrated=validate(old);assert.equal(migrated.stage,2);assert.equal(migrated.shapeRank,3);assert.equal(migrated.resource,2000);assert.equal(migrated.schema,5);assert.equal(SHAPES[migrated.shapeRank].name,'Square');assert.ok(!canEvolve(migrated));old.shapePending=true;assert.equal(validate(old).resource,2095);old.schema=1;assert.equal(validate(old).stage,2);assert.equal(validate(JSON.parse(JSON.stringify(s))).stage,s.stage);assert.throws(()=>validate({schema:1,stage:99}));
 let a=fresh(0);a.stage=2;a.started=true;a.shapeRank=1;a.points=regular(3);assert.equal(qualityPercent(a),100);let perfect=passive(a);a.points[1]=[.18,.08];assert.ok(quality(a)<.8);assert.ok(passive(a)<perfect);let before=quality(a);correctQuality(a,1);assert.ok(quality(a)>.995);assert.ok(quality(a)>before);assert.equal(claimMastery(a),true);assert.equal(claimMastery(a),false);
 a.shapeRank=2;a.points=geometryPoints(2);assert.equal(qualityPercent(a),100);a.shapeRank=3;assert.ok(quality(a)<.9);a.points=geometryPoints(3);assert.equal(qualityPercent(a),100);
 a.shapeRank=LAST_SHAPE;a.points=regular(CIRCLE_N);assert.equal(qualityPercent(a),100);a.points[3]=[.05,.14];assert.ok(quality(a)<.9);a.points=regular(CIRCLE_N);a.points[0]=a.points[4];assert.ok(quality(a)<.9);
 let sphere=fresh(0);sphere.started=true;sphere.stage=3;let initialQ=quality(sphere);sphere.axes=[.95,.95,.95];assert.equal(qualityPercent(sphere),100);assert.ok(quality(sphere)>initialQ);sphere.stage=4;sphere.phases=[0,TAU/3,2*TAU/3];assert.equal(qualityPercent(sphere),100);sphere.phases=[0,.5,4.3];assert.ok(quality(sphere)<.8);correctQuality(sphere,1);assert.equal(qualityPercent(sphere),100);sphere.stage=5;sphere.worlds=regular(3);assert.equal(qualityPercent(sphere),100);
 let refinement=fresh(0);refinement.stage=2;refinement.started=true;refinement.shapeRank=1;refinement.points=[[0,-.5],[.5,.55],[-.8,.1]];gain(refinement,10000);let rq=quality(refinement);assert.ok(buyRefinement(refinement,4));tick(refinement,120,100000);assert.ok(quality(refinement)>rq);assert.ok(buyRefinement(refinement,3));assert.equal(refinement.stability,1);tick(refinement,1000,100000);assert.equal(refinement.stability,1);assert.equal(buyRefinement(refinement,3),false);let restored=validate(refinement);assert.ok(restored.refinements[4]&&restored.refinements[3]);
 let oldCircle=fresh(0);oldCircle.schema=3;oldCircle.stage=2;oldCircle.shapeRank=10;oldCircle.points=[[.82,0]];let newer=validate(oldCircle);assert.equal(newer.points.length,CIRCLE_N);assert.equal(qualityPercent(newer),100);
-console.log('All quality, mastery, correction, stability, shape exploration, migrations and progression tests passed.')
+// Gesture deltas must be independent of starting pointer location, including beyond the shape's bounds.
+let viewTest={cx:195,cy:300,r:110,angle:0};
+let farStart=pointerWorld(345,700,viewTest),farEnd=pointerWorld(365,670,viewTest);
+let nearStart=pointerWorld(195,300,viewTest),nearEnd=pointerWorld(215,270,viewTest);
+let a1=relativeDrag([.2,.1],farStart,farEnd),a2=relativeDrag([.2,.1],nearStart,nearEnd);
+assert.ok(dist(a1,a2)<1e-9);assert.ok(dist(relativeDrag([.2,.1],farStart,farStart),[.2,.1])<1e-9);
+assert.ok(dist(relativeDrag([.2,.1],farStart,farEnd,.5),mix([.2,.1],a1,.5))<1e-9);
+let cs=[{type:'vertex',index:0,p:[-.5,0]},{type:'vertex',index:1,p:[.5,0]}];assert.equal(pickControl(cs,[4,4],cs[1],.2).index,1);assert.equal(pickControl(cs,[-.5,0],cs[1],.2).index,0);assert.equal(pickControl(cs,[4,4],null,.2),null);assert.equal(pickControl(cs,[4,4],null,.2,true).index,0);
+let d=fresh(0);d.stage=2;d.started=true;d.shapeRank=2;d.points=[[-.7,-.7],[.7,-.7],[.7,.7],[-.7,.7]];
+assert.equal(polygonKind(d.points),'convex');let first=claimObservations(d);assert.ok(first.includes('convex')&&first.includes('right')&&first.includes('parallel')&&first.includes('equal'));assert.ok(d.resource>0);let prior=d.resource;assert.equal(claimObservations(d).length,0);assert.equal(d.resource,prior);
+d.points=[[-.7,-.7],[.7,-.5],[-.1,0],[-.7,.7]];assert.equal(polygonKind(d.points),'concave');assert.ok(claimObservations(d).includes('concave'));
+d.points=[[-.7,-.7],[.7,.7],[-.7,.7],[.7,-.7]];assert.equal(polygonKind(d.points),'crossed');assert.ok(claimObservations(d).includes('crossed'));
+d.points=[[0,0],[.5,0],[1,0],[0,.5]];assert.equal(polygonKind(d.points),'degenerate');assert.equal(claimObservations(d).length,0);
+d.shapeRank=LAST_SHAPE;d.points=regular(CIRCLE_N);assert.ok(claimObservations(d).includes('radial'));let preserved=validate(d);assert.equal(preserved.observations.length,7);assert.equal(claimObservations(preserved).length,0);d.schema=4;delete d.observations;assert.equal(validate(d).observations.length,0);
+let b=fresh(0),benefit=upgradeBenefit(b,0);assert.ok(benefit.tap>0);let bNext={...b,levels:[1,0,0,0]};assert.ok(Math.abs(benefit.tap-(tapPower(bNext)-tapPower(b)))<1e-9);assert.equal(benefit.passive,0);assert.equal(b.levels[0],0);assert.ok(upgradeBenefit(b,1).passive>0);
+console.log('All progression, perfection, remote dragging, discovery classification, production previews and save migration tests passed.')
 `,{assert,console});
+
+// Run the actual interface handlers in a small DOM/Canvas test harness. This is
+// an interaction smoke test, not a substitute for a real mobile browser layout test.
+{
+ const nodes=new Map();
+ const mockCtx=new Proxy({createRadialGradient:()=>({addColorStop(){}})},{
+   get(obj,key){return key in obj?obj[key]:()=>{}},set(obj,key,value){obj[key]=value;return true}
+ });
+ function element(id){
+   if(nodes.has(id))return nodes.get(id);
+   const flags=new Set(),events={},attrs={};
+   const e={id,hidden:false,open:false,style:{},dataset:{},textContent:'',innerHTML:'',children:[],childElementCount:0,clientWidth:390,clientHeight:844,checked:false,
+     classList:{add:(...a)=>a.forEach(x=>flags.add(x)),remove:(...a)=>a.forEach(x=>flags.delete(x)),contains:x=>flags.has(x),toggle:(x,force=!flags.has(x))=>{force?flags.add(x):flags.delete(x);return force}},
+     addEventListener:(k,f)=>{events[k]=f},events,setAttribute:(k,v)=>{attrs[k]=v},getAttribute:k=>attrs[k],getContext:()=>mockCtx,
+     getBoundingClientRect:()=>id==='hud'?{top:16,bottom:145}:id==='dock'?{top:645,bottom:834}:{top:0,bottom:0},
+     querySelectorAll:()=>id==='upgradeStack'?Array.from({length:4},(_,i)=>{let b=element('up'+i);b.dataset.up=String(i);return b}):[],
+     querySelector:()=>element(id+'-child'),setPointerCapture(){},showModal(){this.open=true},close(){this.open=false}
+   };nodes.set(id,e);return e;
+ }
+ const mockDocument={getElementById:element,querySelectorAll:()=>[],addEventListener(){},hidden:false,fullscreenElement:null};
+ const sandbox={assert,console,document:mockDocument,window:{devicePixelRatio:2,addEventListener(){}},localStorage:{getItem:()=>null,setItem(){}},matchMedia:q=>({matches:q.includes('max-width')}),performance:{now:()=>1000},requestAnimationFrame(){},setInterval(){},setTimeout(){return 1},clearTimeout(){}};
+ const ui=html.match(/<script id="interface">([\s\S]*?)<\/script>/)[1];
+ vm.runInNewContext(engine+ui+`
+ mode='play';state=fresh();state.started=true;state.stage=1;rebuild();updateUI();view={w:390,h:844,cx:195,cy:300,r:100,baseR:100,angle:0};
+ const field=$('field'),ev=(x,y,id=1)=>({clientX:x,clientY:y,pointerId:id,preventDefault(){}}),swipe=(x,y,X,Y)=>{field.events.pointerdown(ev(x,y));field.events.pointermove(ev(X,Y));field.events.pointerup(ev(X,Y))};
+ swipe(30,650,105,650);assert.equal(state.lineMade,true);assert.ok(Math.abs(state.line[0]-.75)<1e-9);assert.equal(selectedControl.type,'bend');
+ let bend=state.lineBend;swipe(320,680,320,700);assert.ok(state.lineBend>bend);
+ state.stage=2;state.shapeRank=1;state.points=regular(3);state.resource=500;rebuild();updateUI();view={w:390,h:844,cx:195,cy:300,r:100,baseR:100,angle:0};
+ // A tap on vertex 0 selects it; a swipe well outside the geometry moves it relatively.
+ let p=state.points[0].slice();field.events.pointerdown(ev(195+p[0]*100,300+p[1]*100));field.events.pointerup(ev(195+p[0]*100,300+p[1]*100));assert.equal(selectedControl.index,0);
+ swipe(30,680,50,690);assert.ok(dist(state.points[0],[p[0]+.2,p[1]+.1])<1e-9);
+ $('controlClear').onclick();assert.equal(selectedControl,null);let data=JSON.stringify(state.points);swipe(20,660,45,680);assert.equal(JSON.stringify(state.points),data);
+ // Purchased construction can be dragged from an empty part of the screen immediately.
+ $('geometryTool').onclick();assert.ok(state.shapePending);assert.equal(selectedControl.type,'construct');swipe(300,650,345,625);assert.equal(state.shapePending,false);assert.equal(state.shapeRank,2);
+ assert.ok(!$('upgradeToggle').hidden);assert.equal($('upgradeStack').hidden,true);$('upgradeToggle').onclick();assert.equal($('upgradeStack').hidden,false);
+ state.stage=3;rebuild();updateUI();view={w:390,h:844,cx:195,cy:300,r:100,baseR:100,angle:0};$('controlPicker').onclick();assert.equal(selectedControl.index,0);let axis=state.axes[0];swipe(25,640,25,655);assert.ok(state.axes[0]<axis);$('controlClear').onclick();let rotation=state.spatial[0];swipe(25,640,60,640);assert.notEqual(state.spatial[0],rotation);
+ draw(1000);assert.ok(view.r>0&&Number.isFinite(view.cy));console.log('Interface smoke test passed: remote extension, bend, selection, vertex, construction, compact dock, axis and free rotation.');
+ `,sandbox);
+}
