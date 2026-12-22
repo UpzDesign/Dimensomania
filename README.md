@@ -4,6 +4,20 @@ A minimalist, fullscreen incremental game about dimensional exploration.
 
 [Play on GitHub Pages](https://upzdesign.github.io/Dimensomania/) (capital D), or open `index.html` in a modern browser. No dependencies.
 
+## v0.8.1 — Discovery bloom
+
+- Discovery notifications gently bloom into view, remain readable, and expand slightly as they dissolve over 1.2 seconds. Educational field notes use the same soft grow-out when dismissed or expired; they remain nonmodal and available in the journal. Reduced motion uses a short opacity-only exit.
+- Discovery notifications and educational cards have separate desktop positions so one does not cover the other. Gameplay, saved progress and costs are unchanged.
+
+## v0.8.0 — The living string
+
+- Explore the line as a continuous flexible string. Buying Curve, Wavelength or Angle smoothly interpolates the preceding contour into the new one, without moving either endpoint. Dragging immediately takes priority over animation; a quiet traveling light follows the actual path. Wavelength bends and oscillations remain stable until the player changes them.
+- Construct the triangle by pulling its third point and watching the closing edge draw in. New polygon points glow where the new edges meet; the final decagon gradually softens into a continuous contour before being sculpted into a circle. No forced repositioning or automatic perfection.
+- Dimensional arrival illustrates the extra axis in 2D and expands a circular silhouette into the projected sphere mesh in 3D. Existing slow sphere-to-cube extrusion remains intact.
+- Live readouts while dragging show actual geometric distance, curve path versus chord, wave cycles, angle, polygon area and vertex count, circle radius spread and 3D axis scale, independent of the economy.
+- 23 contextual field notes explain dimensions, distance, density, lines, curves, angles, polygons, circles, spheres, cubes and higher-dimensional projections. The first-time notes disappear after 14 seconds, are dismissible at any time, and are preserved in the Discovery journal as expandable lessons. The density and speculative higher-dimensional mechanics are explicitly identified as game abstractions. Field notes can be disabled in Settings; reduced motion suppresses new geometric animation.
+- Save schema remains compatible; the new optional factsSeen and fieldNotes settings default safely for older games. Progression balance, prices, gestures and evolution requirements are unchanged.
+
 ## v0.7.2 — Geometry milestones
 
 - Affordable curve, wavelength, angle and polygon discoveries now use a dedicated bright milestone card with a miniature form symbol. Locked milestones remain gray; a purchased shape awaiting its new-point gesture remains outlined and highlighted.
