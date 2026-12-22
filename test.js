@@ -1,5 +1,6 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const html=fs.readFileSync(__dirname+'/index.html','utf8');
+assert.equal(html.match(/name="game-version" content="([^"]+)"/)[1],html.match(/class="version">V([^<]+)/)[1]);
 const engine=html.match(/<script id="engine">([\s\S]*?)<\/script>/)[1];new Function(html.match(/<script id="interface">([\s\S]*?)<\/script>/)[1]);
 vm.runInNewContext(engine+`
 let pace=fresh(0);assert.equal(tapPower(pace),1);gain(pace,15);assert.ok(buy(pace,1));assert.equal(passive(pace),.85);pace.stage=1;pace.lineMade=true;assert.ok(Math.abs(tapPower(pace,12)/tapPower(pace,0)-1.20)<1e-9);
