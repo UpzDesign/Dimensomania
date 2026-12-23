@@ -4,6 +4,12 @@ A minimalist, fullscreen incremental game about dimensional exploration.
 
 [Play on GitHub Pages](https://upzdesign.github.io/Dimensomania/) (capital D), or open `index.html` in a modern browser. No dependencies.
 
+## v0.9.2 — Discovering geometric properties
+
+- Convex and concave forms now receive the same large white discovery bloom and a dedicated read-and-continue educational card as other geometry milestones. The property lesson queues behind a new shape's lesson, so neither discovery is lost. First-time property discoveries remain recorded, and existing discoveries now have their lessons in the journal without replaying previously earned rewards.
+- Geometry Tools is now a slim white toggle beside the Upgrades navigation. Its compact nonmodal panel opens above the bottom navigation; the same icon, close control, or Upgrades button closes it. The tools icon stays available after unlocking, across dimension changes, ascension, and saved games.
+- Every scrollable dialog has a fixed header and accessible close control; only the content scrolls. The educational card's Continue button stays fixed even on a short display. Tools stays within the available bottom area so the geometry remains visible.
+
 ## v0.9.1 — Guided discovery
 
 - New first-time educational discoveries show a centered, readable white card. The discovery animation appears first; the card stays until **Continue** is pressed, including after reloading. Several simultaneous discoveries queue in order. The card blocks accidental gameplay input but passive production continues. The discovery journal and optional field-note setting remain.
