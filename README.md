@@ -4,6 +4,16 @@ A minimalist, fullscreen incremental game about dimensional exploration.
 
 [Play on GitHub Pages](https://upzdesign.github.io/Dimensomania/) (capital D), or open `index.html` in a modern browser. No dependencies.
 
+## v0.9.0 — Geometry studio & dimensional harmony
+
+- **1D studies:** extend a line, slide a marker to its midpoint, divide it into thirds and explore the golden ratio. Each study teaches a geometric concept, grants length and permanently boosts production within that dimension by 20%. Finish all three studies and align the line before evolving. New field notes also explain linear flow and unit length.
+- **2D discovery path:** the existing production upgrades now unlock Curve, Wavelength, Angle and the polygon sequence at 1, 2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 18 and 20 purchased upgrade levels. Unlocking a form costs no additional area; manipulate the string or pull the new point to complete the discovery. Existing discovered forms are preserved when loading an old save.
+- **Harmony:** production increases as the active geometric form approaches perfection; 100% gives ×1.5 production. Every dimension requires a perfect final form plus its existing production requirements to evolve. The paid Align Geometry refinement gradually corrects eligible forms automatically. Core 3D shape progression is unchanged and will be refined separately.
+- **Discovery feedback:** large white discovery text appears above the playfield and gently grows and fades away. Educational field notes are still nonmodal, dismissible and collected in the journal.
+- **Ambient audio:** original procedural, dimension-specific tones, soft interaction sounds and three-note discovery chimes. Ambient sound, interactions and volume are independently adjustable. Audio starts after user interaction; it fades away when the page is hidden or the game is paused.
+- **Geometry Studio:** revisit discovered forms from the menu, pause screen or journal without spending resources or advancing the story. Adjust scale, rotation, curvature, wave cycles and natural pattern detail. Curve unlocks Fibonacci spiral (successive quarter-circle approximation), Triangle unlocks the Koch snowflake and Hexagon unlocks a gap-free hexagonal tessellation. Educational notes accompany every form.
+- **Contemplation:** hide the interface in play or in the studio, then restore controls using the small top-right button. Passive production continues. Reduced-motion support and existing local saves are retained; someone already beyond 1D does not need to replay the studies.
+
 ## v0.8.1 — Discovery bloom
 
 - Discovery notifications gently bloom into view, remain readable, and expand slightly as they dissolve over 1.2 seconds. Educational field notes use the same soft grow-out when dismissed or expired; they remain nonmodal and available in the journal. Reduced motion uses a short opacity-only exit.

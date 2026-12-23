@@ -7,17 +7,20 @@ let pace=fresh(0);assert.equal(tapPower(pace),1);gain(pace,15);assert.ok(buy(pac
 let s=fresh(0);assert.equal(passive(s),0);assert.equal(evolve(s),false);
 function completeUpgrades(s){let steps=0;while(!upgradesComplete(s)&&steps++<5000){gain(s,tapPower(s,0,100000));for(let j=0;j<4;j++)if(canBuy(s,j))buy(s,j);tick(s,1,100000)}assert.ok(steps<5000);assert.equal(upgradeCount(s),21);for(let j=0;j<4;j++)assert.equal(canBuy(s,j),false);while(s.total<STAGES[s.stage].target)tick(s,1,100000);return steps}
 gain(s,150);assert.equal(unlocked(s),0);assert.equal(s.discoveries,0);assert.equal(buy(s,0),true);assert.equal(unlocked(s),1);assert.equal(s.discoveries,1);assert.equal(evolve(s),false);
-completeUpgrades(s);assert.ok(evolve(s));
+completeUpgrades(s);assert.equal(canEvolve(s),false);correctQuality(s,1);assert.equal(qualityPercent(s),100);assert.ok(evolve(s));
 assert.equal(s.stage,1);assert.equal(stretchLine(s,[.1,0]),false);assert.equal(stretchLine(s,[.93,0]),true);assert.ok(passive(s)>0);assert.equal(s.lineBend,0);assert.equal(buyLineForm(s),false);
-completeUpgrades(s);assert.ok(evolve(s));console.log('0D and 1D finite upgrades, straight line and gates passed.');
+completeUpgrades(s);assert.equal(canEvolve(s),false);assert.match(evolutionBlock(s),/line studies/);
+for(let study of LINE_STUDIES){let before=s.resource;assert.ok(startLineStudy(s));assert.equal(finishLineStudy(s),null);s.lineStudyPos=studyFraction(s,s.line.map(x=>x*study.target));assert.equal(finishLineStudy(s).name,study.name);assert.ok(s.resource>=before+study.reward)}
+assert.equal(s.lineStudyBest,3);assert.equal(canEvolve(s),false);correctQuality(s,1);assert.ok(evolve(s));assert.equal(s.lineStudyBest,3);console.log('0D and 1D finite upgrades, line studies, and perfect geometry gates passed.');
 assert.equal(s.stage,2);assert.ok(passive(s)>0);assert.equal(s.shapeRank,0);assert.equal(s.lineForm,0);
-gain(s,500);assert.equal(buyShape(s),false);
-for(let form=1;form<=3;form++){assert.equal(buyLineForm(s),true);assert.equal(s.lineForm,form);assert.equal(s.lineExplored,false);assert.equal(buyShape(s),false);assert.equal(buyLineForm(s),false);assert.ok(manipulateLine(s,[.35,.5],1));assert.ok(s.lineExplored)}
+gain(s,500);assert.equal(buyShape(s),false);assert.equal(buyLineForm(s),false);
+function reachMilestone(s){let goal=milestoneRequirement(s);while(upgradeCount(s)<goal){gain(s,1e5);let i=[0,1,2,3].find(i=>canBuy(s,i));assert.notEqual(i,undefined);assert.ok(buy(s,i))}}
+for(let form=1;form<=3;form++){assert.equal(canBuyLineForm(s),false);reachMilestone(s);let funds=s.resource;assert.equal(buyLineForm(s),true);assert.equal(s.resource,funds);assert.equal(s.lineForm,form);assert.equal(s.lineExplored,false);assert.equal(buyShape(s),false);assert.equal(buyLineForm(s),false);assert.ok(manipulateLine(s,[.35,.5],1));assert.ok(s.lineExplored)}
 assert.equal(buyLineForm(s),false);console.log('2D line → curve → wavelength → angle gates passed.');
 let expected=[2,3,4,4,5,6,7,8,9,10,10];
 for(let rank=1;rank<=LAST_SHAPE;rank++){
- while(s.resource<SHAPES[rank].cost)tick(s,1,100000);
- assert.equal(buyShape(s),true);assert.equal(buyShape(s),false);
+ assert.equal(canUnlockShape(s),false);reachMilestone(s);let funds=s.resource;
+ assert.equal(buyShape(s),true);assert.equal(s.resource,funds);assert.equal(buyShape(s),false);
  let q=shapePlan(s);assert.equal(q.dest.length,expected[rank]);assert.ok(landsOnTarget(q,keyboardPoint(q)));assert.equal(finishShape(s,q.from),false);
  let p=rank===1?[.23,-.65]:keyboardPoint(q);
  assert.equal(finishShape(s,p),true);assert.equal(s.shapeRank,rank);assert.equal(s.points.length,expected[rank]);assert.ok(!s.shapePending);
@@ -29,7 +32,7 @@ completeUpgrades(s);s.points=regular(CIRCLE_N);s.points[0]=[.2,-.3];assert.equal
 for(let i=3;i<STAGES.length;i++){
  assert.equal(s.stage,i);let taps=0;assert.ok(dragReward(s,1.4)>0);let discoveries=s.discoveries;gain(s,tapPower(s));assert.equal(s.discoveries,discoveries);
  taps=completeUpgrades(s);
- assert.ok(taps<10000);assert.ok(s.resource>=0);assert.ok(evolve(s));console.log(i+'D '+STAGES[i].n+': drag, click and upgrades passed');
+ assert.ok(taps<10000);assert.ok(s.resource>=0);correctQuality(s,1);assert.ok(evolve(s));console.log(i+'D '+STAGES[i].n+': drag, click and upgrades passed');
 }
 assert.equal(s.stage,0);assert.equal(s.ascensions,1);assert.equal(s.highest,5);assert.equal(resonance(s),1.55);
 let v=fresh(1000);v.started=true;gain(v,20);assert.equal(buy(v,1),true);v.savedAt=1000;let o=offlineGain(v,1000+3600*1000);assert.equal(o.amount,3600*PASSIVE_PACE);assert.equal(v.resource,5+3600*PASSIVE_PACE);assert.equal(offlineGain(v,1000+3600*1000).amount,0);v.savedAt=0;assert.equal(offlineGain(v,100*3600*1000).elapsed,OFFLINE_CAP);
@@ -58,7 +61,7 @@ d.shapeRank=LAST_SHAPE;d.points=regular(CIRCLE_N);assert.ok(claimObservations(d)
 let b=fresh(0),benefit=upgradeBenefit(b,0);assert.ok(benefit.tap>0);let bNext={...b,levels:[1,0,0,0],coreOffset:[.22,-.16]};assert.ok(Math.abs(benefit.tap-(tapPower(bNext)-tapPower(b)))<1e-9);assert.equal(benefit.passive,0);assert.equal(b.levels[0],0);assert.ok(upgradeBenefit(b,1).passive>0);
 let legacy=fresh(0);legacy.schema=5;legacy.stage=0;legacy.total=100000;legacy.resource=100;legacy.levels=[12,5,3,3];let migratedLegacy=validate(legacy);assert.equal(migratedLegacy.levels[0],10);assert.ok(migratedLegacy.resource>100);assert.equal(migratedLegacy.total,legacy.total);
 let savedCircle=fresh(0);savedCircle.schema=5;savedCircle.stage=2;savedCircle.shapeRank=LAST_SHAPE;savedCircle.points=regular(CIRCLE_N);let circleMigration=validate(savedCircle);assert.equal(circleMigration.lineForm,3);assert.ok(circleMigration.lineExplored);assert.equal(circleMigration.shapeRank,LAST_SHAPE);
-let progress=fresh(0);assert.equal(dimensionProgress(progress),0);gain(progress,2200);assert.ok(dimensionProgress(progress)<.5);completeUpgrades(progress);assert.equal(dimensionProgress(progress),1);assert.equal(evolve(progress),true);
+let progress=fresh(0);assert.equal(dimensionProgress(progress),0);gain(progress,2200);assert.ok(dimensionProgress(progress)<.5);completeUpgrades(progress);assert.ok(dimensionProgress(progress)<1);correctQuality(progress,1);assert.equal(dimensionProgress(progress),1);assert.equal(evolve(progress),true);
 let catalog=fresh();assert.equal(discoveredCatalog(catalog).filter(x=>x.found).length,0);catalog.started=true;assert.ok(discoveredCatalog(catalog).find(x=>x.name==='Point').found);catalog.stage=2;catalog.highest=2;catalog.lineForm=2;catalog.lineExplored=false;assert.ok(discoveredCatalog(catalog).find(x=>x.name==='Curve').found);assert.ok(!discoveredCatalog(catalog).find(x=>x.name==='Wavelength').found);catalog.lineExplored=true;assert.ok(discoveredCatalog(catalog).find(x=>x.name==='Wavelength').found);catalog.shapeRank=1;assert.equal(discoveredCatalog(catalog).find(x=>x.name==='Triangle').sides,3);assert.ok(discoveredCatalog(catalog).find(x=>x.name==='Triangle').found);catalog.highest=4;assert.ok(discoveredCatalog(catalog).find(x=>x.name==='Cube').found);assert.ok(!discoveredCatalog(catalog).find(x=>x.name==='Reality network').found);
 for(let m=0;m<=10;m++){let a=solidSurface(1,1,1,m/10),b=solidSurface(1,0,0,m/10);assert.ok(a.every(Number.isFinite));if(m===0)assert.ok(Math.abs(Math.hypot(...a)-1)<1e-9);if(m===10)assert.ok(a[0]===b[0]&&a[0]===.73)}
 console.log('Progress, discovery catalog, continuous sphere-to-cube geometry passed.');
@@ -70,6 +73,10 @@ for(let i=0;i<65;i++){assert.ok(dist(interpolateString(straight,curve,0)[i],stra
 for(let form=2;form<=3;form++){stringState.lineForm=form;let samples=stringSamples(stringState);assert.ok(samples.flat().every(Number.isFinite));assert.ok(dist(samples[0],stringState.points[0])<1e-10&&dist(samples[64],stringState.points[1])<1e-10)}
 assert.ok(!availableFacts(stringState).includes('Angle'));stringState.lineExplored=true;assert.ok(availableFacts(stringState).includes('Angle'));
 stringState.factsSeen=['Point','Curve','not-a-fact','Curve'];stringState.settings.fieldNotes=false;let fs=validate(stringState);assert.equal(fs.factsSeen.join(','),'Point,Curve');assert.equal(fs.settings.fieldNotes,false);delete stringState.factsSeen;delete stringState.settings.fieldNotes;fs=validate(stringState);assert.equal(fs.factsSeen.length,0);assert.equal(fs.settings.fieldNotes,true);console.log('String morph endpoints, sample interpolation, discovery facts and old-save compatibility passed.');
+let stud=fresh();stud.stage=1;stud.lineMade=true;stud.line=[1,0];stud.lineStudies=1;stud.lineStudyBest=2;assert.equal(efficiency(stud),1.5);stud.line=[.78,0];assert.ok(efficiency(stud)<1.5);assert.ok(validate(stud).lineStudyBest===2);assert.equal(validate(stud).settings.volume,.35);assert.ok(validate(stud).settings.ambient);
+let nature=fresh();nature.stage=2;nature.highest=2;nature.shapeRank=5;nature.lineForm=3;nature.lineExplored=true;nature.started=true;assert.ok(studioCatalog(nature).some(x=>x.name==='Fibonacci spiral'));assert.ok(studioCatalog(nature).some(x=>x.name==='Koch snowflake'));assert.ok(studioCatalog(nature).some(x=>x.name==='Hexagonal tessellation'));
+let fib=fibonacciTiles(8);assert.equal(fib.tiles.map(x=>x.size).join(','),'1,1,2,3,5,8,13,21');for(let i=1;i<fib.tiles.length;i++){let a=fib.tiles[i-1],b=fib.tiles[i],end=[a.c[0]+Math.cos(a.angle+Math.PI/2)*a.size,a.c[1]+Math.sin(a.angle+Math.PI/2)*a.size],start=[b.c[0]+Math.cos(b.angle)*b.size,b.c[1]+Math.sin(b.angle)*b.size];assert.ok(dist(end,start)<1e-9)}
+for(let i=0;i<=4;i++)assert.equal(kochSnowflake(i).length,3*4**i);assert.equal(hexTiles(3).length,37);console.log('Studio natural patterns, perfect production, and study migration passed.');
 console.log('All progression, finite upgrade caps, perfect circle gate, discovery, remote dragging, production previews and migration tests passed.')
 `,{assert,console});
 
@@ -112,15 +119,16 @@ console.log('All progression, finite upgrade caps, perfect circle gate, discover
  console.log('Singularity regression passed: first tap, remote swipes, release-only mobile event, interrupted touch, and saved-game restoration.');
  state.stage=1;state.lineMade=false;state.line=[0,0];rebuild();updateUI();view={w:390,h:844,cx:195,cy:300,r:100,baseR:100,angle:0};
  swipe(30,650,105,650);assert.equal(state.lineMade,true);assert.ok(Math.abs(state.line[0]-.75)<1e-9);assert.equal(selectedControl.type,'line');assert.equal(state.lineBend,0);
- state.stage=2;state.shapeRank=0;state.lineForm=0;state.points=geometryPoints(0);gain(state,500);rebuild();updateUI();view={w:390,h:844,cx:195,cy:300,r:100,baseR:100,angle:0};
+ assert.ok(!$('studyTool').hidden);$('studyTool').onclick();assert.ok(state.lineStudyActive);assert.equal(selectedControl.type,'study');swipe(200,500,224,500);assert.equal(state.lineStudies,1);assert.equal(state.lineStudyActive,false);assert.ok($('whiteDiscovery').classList.contains('bloom'));assert.equal(factNotice.key,'Midpoint');
+ state.stage=2;state.shapeRank=0;state.lineForm=0;state.points=geometryPoints(0);state.levels=[1,0,0,0];gain(state,500);rebuild();updateUI();view={w:390,h:844,cx:195,cy:300,r:100,baseR:100,angle:0};
  // Milestones have their own visible affordance, not a normal production upgrade.
  assert.ok(!$('milestoneRow').hidden);assert.ok($('geometryTool').classList.contains('affordable'));assert.match($('geometryTool').innerHTML,/milestone-symbol/);
  $('geometryTool').onclick();assert.equal(state.lineForm,1);assert.equal(selectedControl.type,'bend');assert.equal(milestone.phase,'unlock');assert.equal(milestone.strength,1);assert.ok(!$('geometryTool').classList.contains('affordable'));assert.ok(!busy&&!$('bang').classList.contains('white'));assert.ok(milestoneEnvelope(1300)>0);assert.ok(stringMorph);let target=stringSamples(state);assert.ok(dist(visibleString(state,1000)[32],target[32])>.01);assert.ok(dist(visibleString(state,2601)[32],target[32])<1e-9);
- let bend=state.lineBend;swipe(320,680,320,700);assert.ok(state.lineBend>bend);assert.ok(state.lineExplored);assert.match(milestone.title,/discovered/);assert.equal(factNotice.key,'Curve');assert.ok(!$('fieldNote').hidden);assert.match($('factText').textContent,/curve/);$('factClose').onclick();assert.ok(!$('fieldNote').hidden);assert.ok($('fieldNote').classList.contains('leaving'));assert.ok($('factClose').disabled);updateFact(1000+DISCOVERY_FADE_MS+1);assert.ok($('fieldNote').hidden);assert.ok(!$('fieldNote').classList.contains('leaving'));offerFact('Curve');assert.equal(factNotice,null);$('factToggle').onclick();assert.equal(state.settings.fieldNotes,false);$('factToggle').onclick();assert.equal(state.settings.fieldNotes,true);assert.ok($('geometryTool').classList.contains('affordable'));draw(1300);
+ let bend=state.lineBend;swipe(320,680,320,700);assert.ok(state.lineBend>bend);assert.ok(state.lineExplored);assert.match(milestone.title,/discovered/);assert.equal(factNotice.key,'Curve');assert.ok(!$('fieldNote').hidden);assert.match($('factText').textContent,/curve/);$('factClose').onclick();assert.ok(!$('fieldNote').hidden);assert.ok($('fieldNote').classList.contains('leaving'));assert.ok($('factClose').disabled);updateFact(1000+DISCOVERY_FADE_MS+1);assert.ok($('fieldNote').hidden);assert.ok(!$('fieldNote').classList.contains('leaving'));offerFact('Curve');assert.equal(factNotice,null);assert.ok(!$('geometryTool').classList.contains('affordable'));state.levels=[2,0,0,0];updateUI();$('factToggle').onclick();assert.equal(state.settings.fieldNotes,false);$('factToggle').onclick();assert.equal(state.settings.fieldNotes,true);assert.ok($('geometryTool').classList.contains('affordable'));draw(1300);
  // Wavelength uses the same micro-evolution; affordable icon and tools stay visible.
  $('geometryTool').onclick();assert.equal(state.lineForm,2);assert.match(milestone.title,/Wavelength/);assert.ok(!$('refineTool').hidden&&!$('dockActions').hidden);let prevMilestone=milestone;state.settings.reducedMotion=true;assert.equal(milestoneEnvelope(1300),0);draw(1400);state.settings.reducedMotion=false;
  
- state.stage=2;state.shapeRank=1;state.points=regular(3);state.resource=500;rebuild();updateUI();view={w:390,h:844,cx:195,cy:300,r:100,baseR:100,angle:0};
+ state.stage=2;state.shapeRank=1;state.points=regular(3);state.resource=500;state.levels=[5,0,0,0];rebuild();updateUI();view={w:390,h:844,cx:195,cy:300,r:100,baseR:100,angle:0};
  // A tap on vertex 0 selects it; a swipe well outside the geometry moves it relatively.
  let p=state.points[0].slice();field.events.pointerdown(ev(195+p[0]*100,300+p[1]*100));field.events.pointerup(ev(195+p[0]*100,300+p[1]*100));assert.equal(selectedControl.index,0);
  swipe(30,680,50,690);assert.ok(dist(state.points[0],[p[0]+.2,p[1]+.1])<1e-9);
@@ -136,7 +144,7 @@ console.log('All progression, finite upgrade caps, perfect circle gate, discover
  assert.ok(!$('upgradeToggle').hidden);assert.equal($('upgradeStack').hidden,true);$('upgradeToggle').onclick();assert.equal($('upgradeStack').hidden,false);
  state.stage=3;rebuild();updateUI();view={w:390,h:844,cx:195,cy:300,r:100,baseR:100,angle:0};$('controlPicker').onclick();assert.equal(selectedControl.index,0);let axis=state.axes[0];swipe(25,640,25,655);assert.ok(state.axes[0]<axis);$('controlClear').onclick();let rotation=state.spatial[0];swipe(25,640,60,640);assert.notEqual(state.spatial[0],rotation);
  draw(1450);assert.ok(view.r>0&&Number.isFinite(view.cy));
- for(let stage=3;stage<=5;stage++){state.stage=stage;state.highest=stage;state.levels=[10,5,3,3];gain(state,1000000);rebuild();updateUI();draw(1500+stage);assert.equal($('progress').getAttribute('aria-valuenow'),'100');$('discoveryButton').onclick();assert.ok($('discoveries').open);assert.match($('discoveryGrid').innerHTML,/discovery-tile found/);assert.match($('factArchive').innerHTML,/Field|Sphere|Bend a string/);$('discoveries').close();assert.ok(!$('movementTools').hidden)}
+ for(let stage=3;stage<=5;stage++){state.stage=stage;state.highest=stage;state.levels=[10,5,3,3];gain(state,1000000);correctQuality(state,1);rebuild();updateUI();draw(1500+stage);assert.equal($('progress').getAttribute('aria-valuenow'),'100');$('discoveryButton').onclick();assert.ok($('discoveries').open);assert.match($('discoveryGrid').innerHTML,/discovery-tile found/);assert.match($('factArchive').innerHTML,/Field|Sphere|Bend a string/);$('discoveries').close();assert.ok(!$('movementTools').hidden)}
  let hyper=hyperPoints(.6,100,[10,5,3,3]);assert.equal(hyper.pts.length,16);assert.equal(hyper.edges.length,32);assert.ok(hyper.pts.flat().every(Number.isFinite));arrivalAt=performance.now();arrivalReleaseAt=-1;draw(1300);arrivalReleaseAt=1300;draw(1800);arrivalAt=arrivalReleaseAt=-1;
  console.log('Interface smoke test passed: remote extension, bend, selection, vertex, construction, compact dock, axis and free rotation.');
  `,sandbox);
