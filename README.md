@@ -4,6 +4,13 @@ A minimalist, fullscreen incremental game about dimensional exploration.
 
 [Play on GitHub Pages](https://upzdesign.github.io/Dimensomania/) (capital D), or open `index.html` in a modern browser. No dependencies.
 
+## v0.9.1 — Guided discovery
+
+- New first-time educational discoveries show a centered, readable white card. The discovery animation appears first; the card stays until **Continue** is pressed, including after reloading. Several simultaneous discoveries queue in order. The card blocks accidental gameplay input but passive production continues. The discovery journal and optional field-note setting remain.
+- Compact bottom dock: only uncompleted available upgrade categories are shown, with a single card taking the full width; collapse the cards from the persistent navigation. Study/discovery actions are highlighted above the dock. During a study or pending construction the production cards collapse automatically. Optional geometric aids live in Tools instead of taking playfield space. The evolution action appears when all requirements are met.
+- In 1D, Midpoint, Thirds and Golden Ratio become playable at 2, 6 and 11 total upgrade levels. Previously completed studies and unlocked forms are retained. The third and fourth production categories in 0D–2D open at 3 and 6 upgrade levels in addition to their existing conditions.
+- Permanent **Auto-alignment** has five speed levels (1×, 2×, 3.5×, 5.6×, 8.75× relative to its original correction speed). Purchase or upgrade from Tools, and pause/resume without paying again. It carries through dimension changes and ascension, corrects gently while idle, and pauses during active manipulation, study and construction. Old saves with purchased auto-correction migrate to level 1. Other refinement purchases still reset per dimension.
+
 ## v0.9.0 — Geometry studio & dimensional harmony
 
 - **1D studies:** extend a line, slide a marker to its midpoint, divide it into thirds and explore the golden ratio. Each study teaches a geometric concept, grants length and permanently boosts production within that dimension by 20%. Finish all three studies and align the line before evolving. New field notes also explain linear flow and unit length.
